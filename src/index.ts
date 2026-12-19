@@ -17,17 +17,64 @@ const app = new App({
     );
   });
 
-  app.message(async ({ message, say }) => {
-    if (message.subtype != undefined) return;
+  app.message(async ({ message, client, context }) => {
+    if (message.subtype !== undefined) return;
     if (message.text?.trim().toLowerCase() != "marco" || message.edited) return;
 
-    await app.client.chat.postMessage({
-      token: process.env.SLACK_BOT_TOKEN!,
+    await client.chat.postMessage({
+      token: context.botToken!,
       channel: message.channel,
       thread_ts: message.ts,
       username: "marco",
       text: "Polo!",
     });
+  });
+
+  const nukeString = "reaction nuke";
+  app.message(async ({ message, client, context }) => {
+    if (message.subtype !== undefined || message.edited) return;
+    if (!message.text?.trim().toLowerCase().startsWith(nukeString)) return;
+
+    const amount = Number(
+      message.text.trim().substring(nukeString.length).trim(),
+    );
+    if (amount === undefined || isNaN(amount) || amount < 1) return;
+
+    const emojis = await client.emoji.list({
+      token: context.botToken!,
+      include_categories: true,
+    });
+
+    if (emojis.emoji === undefined) return;
+
+    const keys = Object.keys(emojis.emoji);
+    let added = 0;
+    let threaded = 0;
+    let ts = message.ts;
+    for (let i = 0; i < amount; i++) {
+      const randomEmoji = keys[Math.floor(Math.random() * keys.length)];
+      if (randomEmoji === undefined) continue;
+
+      if (added >= 23) {
+        threaded++;
+        const reply = await client.chat.postMessage({
+          token: context.botToken!,
+          channel: message.channel,
+          thread_ts: message.ts,
+          text: threaded.toString(),
+        });
+        if (reply.ts === undefined) return;
+        ts = reply.ts;
+        added = 0;
+      }
+      await client.reactions.add({
+        token: context.botToken!,
+        channel: message.channel,
+        name: randomEmoji,
+        timestamp: ts,
+      });
+      added++;
+    }
   });
 
   await app.start(process.env.PORT || 3000);
