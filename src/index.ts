@@ -78,6 +78,19 @@ const app = new App({
     }
   });
 
+  const pookies = process.env.POOKIES?.split(",") ?? [];
+  app.message(async ({ message, client, context }) => {
+    if (message.subtype !== undefined || message.edited) return;
+    if (!pookies.includes(message.user)) return;
+
+    await client.chat.postMessage({
+      token: context.botToken!,
+      channel: message.channel,
+      text: "Hey, pookie! :sparkling_heart:",
+      thread_ts: message.ts,
+    });
+  });
+
   await app.start(process.env.PORT || 3000);
 
   app.logger.info("Slack bot started!");
