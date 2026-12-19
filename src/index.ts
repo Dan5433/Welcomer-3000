@@ -30,6 +30,7 @@ const app = new App({
     });
   });
 
+  const maxReactions = 23;
   const nukeString = "reaction nuke";
   app.message(async ({ message, client, context }) => {
     if (message.subtype !== undefined || message.edited) return;
@@ -55,7 +56,7 @@ const app = new App({
       const randomEmoji = keys[Math.floor(Math.random() * keys.length)];
       if (randomEmoji === undefined) continue;
 
-      if (added >= 23) {
+      if (added >= maxReactions) {
         threaded++;
         const reply = await client.chat.postMessage({
           token: context.botToken!,
