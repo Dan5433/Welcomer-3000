@@ -58,7 +58,10 @@ const responses: Record<string, string> = {
         token: context.botToken!,
         channel: message.channel,
         user: message.user,
-        text: "Please enter valid arguments!\n E.g. reaction nuke 100 , reaction nuke @user 100",
+        text: `
+        Please enter valid arguments!
+        E.g. reaction nuke 100 , reaction nuke @user 100
+        `,
       });
       return;
     }
@@ -81,20 +84,23 @@ const responses: Record<string, string> = {
 
     const receiver =
       args.length == 2 ? args[0]?.slice(2, -1).toUpperCase() : undefined;
-    let dm;
-    if (receiver === undefined) {
-      client.chat.postEphemeral({
-        token: context.botToken!,
-        channel: message.channel,
-        user: message.user,
-        text: "User not found!",
-      });
-      return;
-    } else
-      dm = await client.conversations.open({
-        token: context.botToken!,
-        users: receiver,
-      });
+    let dm = undefined;
+    if (args.length == 2)
+      try {
+        dm = await client.conversations.open({
+          token: context.botToken!,
+          users: receiver ?? "",
+        });
+      } catch (error) {
+        client.chat.postEphemeral({
+          token: context.botToken!,
+          channel: message.channel,
+          user: message.user,
+          text: `Error: ${error.data.error}!`,
+        });
+        return;
+      }
+
     const channel =
       dm?.channel?.id === undefined ? message.channel : dm.channel?.id;
     if (dm?.channel?.id !== undefined) {
