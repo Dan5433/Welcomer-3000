@@ -31,6 +31,7 @@ const app = new App({
   });
 
   const maxReactions = 23;
+  const maxNuke = 500;
   const nukeString = "reaction nuke";
   app.message(async ({ message, client, context }) => {
     if (message.subtype !== undefined || message.edited) return;
@@ -39,7 +40,20 @@ const app = new App({
     const amount = Number(
       message.text.trim().substring(nukeString.length).trim(),
     );
-    if (amount === undefined || isNaN(amount) || amount < 1) return;
+    if (
+      amount === undefined ||
+      isNaN(amount) ||
+      amount < 1 ||
+      amount > maxNuke
+    ) {
+      client.chat.postEphemeral({
+        token: context.botToken!,
+        channel: message.channel,
+        user: message.user,
+        text: "Please enter a valid amount! (1 to 500)",
+      });
+      return;
+    }
 
     const emojis = await client.emoji.list({
       token: context.botToken!,
@@ -86,7 +100,7 @@ const app = new App({
     await client.chat.postMessage({
       token: context.botToken!,
       channel: message.channel,
-      text: "Hey, pookie! :sparkling_heart:",
+      text: "Hey, pookie! :sparkliang_heart:",
       thread_ts: message.ts,
     });
   });
