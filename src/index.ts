@@ -8,9 +8,14 @@ const app = new App({
   signingSecret: process.env.SLACK_SIGNING_SECRET!,
 });
 
+const dozer =
+  "https://static.wikia.nocookie.net/grace-rbx/images/0/0e/DozerAwakeStatic.png/revision/latest/scale-to-width-down/250?cb=20250101111049";
 const responses: Record<string, string> = {
   marco: "polo",
   "luv u welcomer": "aww :sparkling_heart:",
+  grace: dozer,
+  doze: dozer,
+  dozer: dozer,
 };
 
 (async () => {
