@@ -8,7 +8,13 @@ const app = new App({
   signingSecret: process.env.SLACK_SIGNING_SECRET!,
 });
 
+const responses: Record<string, string> = {
+  marco: "polo",
+  "luv u welcomer": "aww :sparkling_heart:",
+};
+
 (async () => {
+  //welcome on member join
   app.event("member_joined_channel", async ({ event, say }) => {
     if (event.channel !== process.env.CHANNEL_ID) return;
 
@@ -17,19 +23,23 @@ const app = new App({
     );
   });
 
+  //match custom responses
   app.message(async ({ message, client, context }) => {
     if (message.subtype !== undefined) return;
-    if (message.text?.trim().toLowerCase() != "marco" || message.edited) return;
+    const text = message.text?.trim().toLowerCase();
+    if (text === undefined) return;
+    if (!(text in responses) || message.edited) return;
 
+    const response = responses[text] ?? "";
     await client.chat.postMessage({
       token: context.botToken!,
       channel: message.channel,
       thread_ts: message.ts,
-      username: "marco",
-      text: "Polo!",
+      text: response,
     });
   });
 
+  //reaction nuke
   const maxReactions = 23;
   const maxNuke = 500;
   const nukeString = "reaction nuke";
@@ -92,6 +102,7 @@ const app = new App({
     }
   });
 
+  //respond to pookies
   const pookies = process.env.POOKIES?.split(",") ?? [];
   app.message(async ({ message, client, context }) => {
     if (message.subtype !== undefined || message.edited) return;
@@ -100,7 +111,7 @@ const app = new App({
     await client.chat.postMessage({
       token: context.botToken!,
       channel: message.channel,
-      text: "Hey, pookie! :sparkliang_heart:",
+      text: "Hey, pookie! :sparkling_heart:",
       thread_ts: message.ts,
     });
   });
