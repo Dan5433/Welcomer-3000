@@ -162,6 +162,17 @@ const responses: Record<string, string> = {
     });
   });
 
+  //respond to mention
+  app.event("app_mention", async ({ event, client, context }) => {
+    const ts = event.thread_ts || event.ts;
+    client.chat.postMessage({
+      token: context.botToken!,
+      channel: event.channel,
+      text: "Heyo!",
+      thread_ts: ts,
+    });
+  });
+
   await app.start(process.env.PORT || 3000);
 
   app.logger.info("Slack bot started!");
