@@ -92,11 +92,13 @@ const responses: Record<string, string> = {
           users: receiver ?? "",
         });
       } catch (error) {
+        const slackError = error as { data?: { error?: string } };
+        const errorMessage = slackError.data?.error ?? String(error);
         client.chat.postEphemeral({
           token: context.botToken!,
           channel: message.channel,
           user: message.user,
-          text: `Error: ${error.data.error}!`,
+          text: `Error: ${errorMessage}!`,
         });
         return;
       }
