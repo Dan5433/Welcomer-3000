@@ -7,6 +7,8 @@ First Slack bot! Made for Hack Club Advent
 * Welcomes users who join the channel
 * Responds "Polo!" if someone says "marco"
 * Can send a reaction nuke :p
+* Sends reaction nukes to users!
+* Other custom responses
 
 ## Demo
 Go to the [channel](https://hackclub.enterprise.slack.com/archives/C0CTUNJH1DK) on Hack Club Slack
