@@ -48,13 +48,22 @@ const responses: Record<string, string> = {
   const maxReactions = 23;
   const maxNuke = 500;
   const nukeString = "reaction nuke";
-  app.message(async ({ message, client, context }) => {
+  app.message(async ({ message, client, context, logger }) => {
     if (message.subtype !== undefined || message.edited) return;
     if (!message.text?.trim().toLowerCase().startsWith(nukeString)) return;
 
-    const amount = Number(
-      message.text.trim().substring(nukeString.length).trim(),
-    );
+    const args = message.text?.trim().toLowerCase().split(/\s+/).slice(2);
+    if (args.length > 2 || args.length < 1) {
+      client.chat.postEphemeral({
+        token: context.botToken!,
+        channel: message.channel,
+        user: message.user,
+        text: "Please enter valid arguments!\n E.g. reaction nuke 100 , reaction nuke @user 100",
+      });
+      return;
+    }
+
+    const amount = args.length == 1 ? Number(args[0]) : Number(args[1]);
     if (
       amount === undefined ||
       isNaN(amount) ||
@@ -70,6 +79,38 @@ const responses: Record<string, string> = {
       return;
     }
 
+    const receiver =
+      args.length == 2 ? args[0]?.slice(2, -1).toUpperCase() : undefined;
+    let dm;
+    if (receiver === undefined) {
+      client.chat.postEphemeral({
+        token: context.botToken!,
+        channel: message.channel,
+        user: message.user,
+        text: "User not found!",
+      });
+      return;
+    } else
+      dm = await client.conversations.open({
+        token: context.botToken!,
+        users: receiver,
+      });
+    const channel =
+      dm?.channel?.id === undefined ? message.channel : dm.channel?.id;
+    if (dm?.channel?.id !== undefined) {
+      await client.chat.postMessage({
+        token: context.botToken!,
+        channel: message.channel,
+        thread_ts: message.ts,
+        text: `Done! >:D`,
+      });
+      await client.chat.postMessage({
+        token: context.botToken!,
+        channel: channel,
+        text: `Hey! :hehehe: <@${message.user}> from <#${message.channel}> wanted you to have some fun!`,
+      });
+    }
+
     const emojis = await client.emoji.list({
       token: context.botToken!,
       include_categories: true,
@@ -78,7 +119,7 @@ const responses: Record<string, string> = {
     if (emojis.emoji === undefined) return;
 
     const keys = Object.keys(emojis.emoji);
-    let added = 0;
+    let added = receiver === undefined ? 0 : maxReactions;
     let threaded = 0;
     let ts = message.ts;
     for (let i = 0; i < amount; i++) {
@@ -87,19 +128,19 @@ const responses: Record<string, string> = {
 
       if (added >= maxReactions) {
         threaded++;
-        const reply = await client.chat.postMessage({
+        const new_target = await client.chat.postMessage({
           token: context.botToken!,
-          channel: message.channel,
+          channel: channel,
           thread_ts: message.ts,
           text: threaded.toString(),
         });
-        if (reply.ts === undefined) return;
-        ts = reply.ts;
+        if (new_target.ts === undefined) return;
+        ts = new_target.ts;
         added = 0;
       }
       await client.reactions.add({
         token: context.botToken!,
-        channel: message.channel,
+        channel: channel,
         name: randomEmoji,
         timestamp: ts,
       });
