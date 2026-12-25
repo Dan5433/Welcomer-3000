@@ -7,7 +7,8 @@ First Slack bot! Made for Hack Club Advent
 * Welcomes users who join the channel
 * Responds "Polo!" if someone says "marco"
 * Can send a reaction nuke :p
-* Sends reaction nukes to users!
+* Sends reaction nukes in DMs!
+* Hang ornaments on the [Christmas tree](https://dan5433.github.io/Decorate-Christmas-Tree/) using /hang-ornament
 * Other custom responses
 
 ## Demo
