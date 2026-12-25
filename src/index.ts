@@ -1,5 +1,7 @@
 import { App } from "@slack/bolt";
 import { config } from "dotenv";
+import { initializeApp, cert } from "firebase-admin/app";
+import { getDatabase } from "firebase-admin/database";
 
 config();
 
@@ -7,6 +9,16 @@ const app = new App({
   token: process.env.SLACK_BOT_TOKEN!,
   signingSecret: process.env.SLACK_SIGNING_SECRET!,
 });
+
+const firebaseApp = initializeApp({
+  credential: cert({
+    clientEmail: process.env.FIREBASE_CLIENT_EMAIL!,
+    privateKey: process.env.FIREBASE_PRIVATE_KEY!,
+    projectId: process.env.FIREBASE_PROJECT_ID!,
+  }),
+  databaseURL: "https://decor-christmas-tree-default-rtdb.firebaseio.com",
+});
+const christmasTreeDatabase = getDatabase(firebaseApp);
 
 const dozer =
   "https://static.wikia.nocookie.net/grace-rbx/images/0/0e/DozerAwakeStatic.png/revision/latest/scale-to-width-down/250?cb=20250101111049";
@@ -179,6 +191,78 @@ const responses: Record<string, string> = {
       text: "Heyo!",
       thread_ts: ts,
     });
+  });
+
+  app.command("/hang-ornament", async ({ ack, command, respond }) => {
+    await ack();
+
+    const text = command.text.trim();
+    if (text.toLowerCase() === "help") {
+      respond(`
+        name: Name shown on the website
+message: Message shown on the website
+ornament: Ornament image (circle | star | icicle)
+x: Optional x placement from left in percent (0 to 100)
+y: Optional y placement from top in percent (0 to 100)`);
+      return;
+    }
+    const args = text.split(" ");
+    if (args.length < 3) {
+      respond("Too few arguments!");
+      return;
+    }
+    if (args.length > 5) {
+      respond("Too many arguments!");
+      return;
+    }
+    if (args.length == 4) {
+      respond("Please supply your desired y placement!");
+      return;
+    }
+    if (!args[0] || !args[1] || !args[2]) {
+      respond("Arguments can't be empty!");
+      return;
+    }
+
+    const name = args[0].trim();
+    if (name.length <= 0 || name.length > 30) {
+      respond("Name has a max of 30 characters!");
+      return;
+    }
+    const message = args[1].trim();
+    if (message.length <= 0 || message.length > 200) {
+      respond("Message has a max of 200 characters!");
+      return;
+    }
+
+    const ornament = args[2].trim().toLowerCase();
+    if (!["circle", "star", "icicle"].includes(ornament)) {
+      respond("Choose circle, star, or icicle for ornament!");
+      return;
+    }
+
+    const x =
+      args.length > 3 ? Number(args.at(3)) : Math.round(Math.random() * 100);
+    const y =
+      args.length > 3 ? Number(args.at(4)) : Math.round(Math.random() * 100);
+    if (x === undefined || isNaN(x)) {
+      respond("X is not a valid number!");
+      return;
+    }
+    if (y === undefined || isNaN(y)) {
+      respond("Y is not a valid number!");
+      return;
+    }
+
+    const data = {
+      name: args[0],
+      message: args[1],
+      picture: `images/ornaments/${ornament}.png`,
+      x: x,
+      y: y,
+    };
+
+    christmasTreeDatabase.ref("ornaments").push(data);
   });
 
   await app.start(process.env.PORT || 3000);
