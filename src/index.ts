@@ -22,12 +22,17 @@ const christmasTreeDatabase = getDatabase(firebaseApp);
 
 const dozer =
   "https://static.wikia.nocookie.net/grace-rbx/images/0/0e/DozerAwakeStatic.png/revision/latest/scale-to-width-down/250?cb=20250101111049";
+const painter =
+  "https://static.wikitide.net/urbanshadewiki/thumb/0/03/Painter_Official_Render_1.png/600px-Painter_Official_Render_1.png";
+const sebastian =
+  "https://static.wikitide.net/urbanshadewiki/9/92/SebastianOfficialRender2.png";
 const responses: Record<string, string> = {
   marco: "polo",
   "luv u welcomer": "aww :sparkling_heart:",
   grace: dozer,
   doze: dozer,
-  dozer: dozer,
+  paint: painter,
+  seb: sebastian,
 };
 
 (async () => {
@@ -41,18 +46,18 @@ const responses: Record<string, string> = {
   });
 
   //match custom responses
-  app.message(async ({ message, client, context }) => {
+  app.message(async ({ message, say }) => {
     if (message.subtype !== undefined) return;
-    const text = message.text?.trim().toLowerCase();
-    if (text === undefined) return;
-    if (!(text in responses) || message.edited) return;
 
-    const response = responses[text] ?? "";
-    await client.chat.postMessage({
-      token: context.botToken!,
-      channel: message.channel,
-      thread_ts: message.ts,
-      text: response,
+    const text = message.text!.trim().toLowerCase();
+    const response = Object.entries(responses).find(([key]) =>
+      text.includes(key),
+    );
+    if (response === undefined) return;
+
+    say({
+      text: response[1],
+      thread_ts: message.thread_ts || message.ts,
     });
   });
 
