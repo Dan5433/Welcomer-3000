@@ -268,6 +268,10 @@ y: Optional y placement from top in percent (0 to 100)`);
     };
 
     christmasTreeDatabase.ref("ornaments").push(data);
+
+    respond(
+      `Successfully hung ${ornament} ornament ${x}% from the left and ${y}% from the top!`,
+    );
   });
 
   await app.start(process.env.PORT || 3000);
