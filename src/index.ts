@@ -77,7 +77,7 @@ const responses: Record<string, string> = {
         user: message.user,
         text: `
         Please enter valid arguments!
-        E.g. reaction nuke 100 , reaction nuke @user 100
+E.g. reaction nuke 100 , reaction nuke @user 100
         `,
       });
       return;
